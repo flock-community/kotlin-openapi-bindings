@@ -16,3 +16,5 @@ dependencyResolutionManagement {
         gradlePluginPortal()
     }
 }
+
+include("kotlin-openapi-bindings-core")
