@@ -41,5 +41,12 @@ jobs:
         run: |
           echo "VERSION=${{ github.event.release.tag_name }}" >> $GITHUB_ENV
 
+      - name: Check generated cursors are current
+        run: |
+          ./gradlew :kotlin-openapi-bindings-cursor-generator:generateCursors
+          drift="$(git status --porcelain -- kotlin-openapi-bindings-cursor/src/commonMain/kotlin/community/flock/kotlinx/openapi/bindings/cursor/generated)"
+          test -n "$drift" && exit 1
+          exit 0
+
       - name: Run build with Gradle Wrapper
         run: ./gradlew build publishToSonatype closeAndReleaseSonatypeStagingRepository

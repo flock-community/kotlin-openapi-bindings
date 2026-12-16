@@ -1,0 +1,3 @@
+# Generated cursor navigation is reviewed as API, not as hand-written source.
+# Collapse it in GitHub diffs and exclude it from language statistics.
+kotlin-openapi-bindings-cursor/src/commonMain/kotlin/community/flock/kotlinx/openapi/bindings/cursor/generated/** linguist-generated=true

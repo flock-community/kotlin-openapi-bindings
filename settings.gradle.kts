@@ -18,3 +18,5 @@ dependencyResolutionManagement {
 }
 
 include("kotlin-openapi-bindings-core")
+include("kotlin-openapi-bindings-cursor")
+include("kotlin-openapi-bindings-cursor-generator")

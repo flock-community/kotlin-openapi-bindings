@@ -15,6 +15,7 @@ A Kotlin Multiplatform library that provides bindings for OpenAPI JSON files. Th
   - [OpenAPI v3](#openapi-v3)
   - [OpenAPI v2 (Swagger)](#openapi-v2-swagger)
   - [Handling x-properties](#handling-x-properties)
+- [Editing a parsed spec](#editing-a-parsed-spec)
 - [Breaking changes from 0.1.x](#breaking-changes-from-01x)
 - [API Documentation](#api-documentation)
 - [Contributing](#contributing)
@@ -30,6 +31,7 @@ A Kotlin Multiplatform library that provides bindings for OpenAPI JSON files. Th
 - Proper handling of union types
 - Support for x-properties (extensions)
 - Type-safe Kotlin data classes for OpenAPI models
+- A cursor DSL for editing parsed specs without nested `copy()` chains (companion module)
 
 ## Supported Platforms
 
@@ -127,6 +129,57 @@ val roundtripped: String = OpenAPIV2.encodeToString(decoded)
 ### Handling x-properties
 
 The library automatically handles x-properties (extensions) in OpenAPI specifications. These properties are stored in an `xProperties` field during parsing and are restored when serializing back to JSON.
+
+## Editing a parsed spec
+
+The bindings are deeply nested, immutable, and nearly every level is nullable. So
+a single edit becomes a lookup chain **plus** a rebuild chain: every ancestor has
+to be copied, and each `?.` is another place where a wrong path silently skips
+the edit or throws far from the field you meant to change.
+
+```kotlin
+// Without the cursor: change one constraint on POST /pets by hand.
+val item = spec.paths?.get(Path("/pets")) ?: error("no path")
+val op = item.post ?: error("no POST")
+val body = (op.requestBody as? OpenAPIV31RequestBody) ?: error("ref or missing")
+val media = body.content?.get(MediaType("application/json")) ?: error("no JSON")
+val schema = (media.schema as? OpenAPIV31Schema) ?: error("ref or missing")
+val properties = (schema.properties ?: error("no properties")).mapValues { (name, value) ->
+    if (name in setOf("name", "tag") && value is OpenAPIV31Schema) value.copy(pattern = "^[a-z]{1,20}$") else value
+}
+val updated = spec.copy(
+    paths = spec.paths!! + (Path("/pets") to item.copy(
+        post = op.copy(
+            requestBody = body.copy(
+                content = body.content!! + (MediaType("application/json") to media.copy(
+                    schema = schema.copy(properties = properties),
+                )),
+            ),
+        ),
+    )),
+)
+```
+
+The companion module [`kotlin-openapi-bindings-cursor`](kotlin-openapi-bindings-cursor/README.md) replaces
+that with the path you actually have in mind:
+
+```kotlin
+// With the cursor: the same edit, no version step needed for shared fields.
+val updated = spec.update {
+    paths["/pets"].post.requestBody.jsonMediaType.schema
+        .properties("name", "tag") { pattern = "^[a-z]{1,20}$" }
+}
+```
+
+The cursor checks every hop, reports a `$ref` where a concrete value is expected
+instead of silently skipping it, rebuilds the ancestors for you, and is
+all-or-nothing: a miss anywhere throws `UpdateMiss` (or returns it from
+`tryUpdate`) and leaves the receiver untouched. It works for OpenAPI 2.0, 3.0,
+3.1 and 3.2.
+
+See [kotlin-openapi-bindings-cursor/README.md](kotlin-openapi-bindings-cursor/README.md) for the full API, shared edits and
+version-prism examples, error handling and the deliberate limits (no `.all`
+fan-out, no `$ref` resolution).
 
 ## Breaking changes from 0.1.x
 
