@@ -200,9 +200,9 @@ private val headerExampleOps: List<PropertyOps<Header>?> = listOf(
 
 private val headerContentOps: List<PropertyOps<Header>?> = listOf(
     null,
-    propertyOps<Header, OpenAPIV30Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Header, OpenAPIV31Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Header, OpenAPIV32Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
+    propertyOps<Header, OpenAPIV30Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Header, OpenAPIV31Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Header, OpenAPIV32Header>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
 )
 
 var <T : Header> Cursor<T>.description: String?
@@ -385,17 +385,17 @@ var <T : Header> Cursor<T>.example: JsonElement?
         current = writeProperty<Header, T>(".example", v, headerExampleOps, headerIndex)
     }
 
-val <T : Header> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = focusProperty<Header, T, Map<MediaType, MediaTypeObject>>(".content", headerContentOps, headerIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Header> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = focusProperty<Header, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", headerContentOps, headerIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
-var <T : Header> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObject>?
-    get() = readProperty<Header, T>(".content", headerContentOps, headerIndex) as Map<MediaType, MediaTypeObject>?
+var <T : Header> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObjectOrReference>?
+    get() = readProperty<Header, T>(".content", headerContentOps, headerIndex) as Map<MediaType, MediaTypeObjectOrReference>?
     set(v) {
         current = writeProperty<Header, T>(".content", v, headerContentOps, headerIndex)
     }
 
-val <T : Header> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = orCreateProperty<Header, T, Map<MediaType, MediaTypeObject>>(".content", headerContentOps, headerIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Header> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = orCreateProperty<Header, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", headerContentOps, headerIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
 fun <T : Header> Cursor<T>.content(
     vararg keys: String,

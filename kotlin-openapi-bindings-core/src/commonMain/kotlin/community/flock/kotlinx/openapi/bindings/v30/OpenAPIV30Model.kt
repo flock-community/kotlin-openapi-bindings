@@ -252,7 +252,8 @@ data class OpenAPIV30MediaType(
     override val examples: Map<String, JsonElement>? = null,
     override val example: JsonElement? = null,
     override val encoding: Map<String, OpenAPIV30EncodingProperty>? = null,
-) : MediaTypeObject
+) : MediaTypeObject,
+    MediaTypeObjectOrReference
 
 @Serializable
 data class OpenAPIV30EncodingProperty(

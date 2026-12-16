@@ -331,6 +331,29 @@ object OpenAPIV32PathItemOrReferenceSerializer : KSerializer<OpenAPIV32PathItemO
     }
 }
 
+object OpenAPIV32MediaTypeOrReferenceSerializer : KSerializer<OpenAPIV32MediaTypeOrReference> {
+
+    override val descriptor: SerialDescriptor =
+        buildSerialDescriptor(OpenAPIV32MediaTypeOrReference.simpleName, PolymorphicKind.SEALED)
+
+    override fun serialize(encoder: Encoder, value: OpenAPIV32MediaTypeOrReference) {
+        val serializer = when (value) {
+            is OpenAPIV32MediaType -> OpenAPIV32MediaType.serializer()
+            is OpenAPIV32Reference -> OpenAPIV32Reference.serializer()
+        } as SerializationStrategy<OpenAPIV32MediaTypeOrReference>
+        encoder.encodeSerializableValue(serializer, value)
+    }
+
+    override fun deserialize(decoder: Decoder): OpenAPIV32MediaTypeOrReference {
+        val input = decoder as? JsonDecoder ?: throw SerializationException("This class can be loaded only by Json")
+        val tree = input.decodeJsonElement().jsonObject
+        return when {
+            tree.containsKey("\$ref") -> input.json.decodeFromJsonElement(OpenAPIV32Reference.serializer(), tree)
+            else -> input.json.decodeFromJsonElement(OpenAPIV32MediaType.serializer(), tree)
+        }
+    }
+}
+
 object OpenAPIV32TypeDefinitionSerializer : KSerializer<OpenAPIV32TypeDefinition> {
 
     override val descriptor: SerialDescriptor =

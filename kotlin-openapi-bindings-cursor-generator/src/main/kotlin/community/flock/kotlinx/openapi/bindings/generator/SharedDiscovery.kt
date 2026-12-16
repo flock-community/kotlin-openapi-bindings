@@ -264,9 +264,7 @@ object SharedDiscovery {
                         if (key in failedProperties) return@propsLoop null
                         val normalized = variants.map { normalize(it.property) }
                         if (normalized.any { it == null }) return@propsLoop null
-                        val types = normalized.filterNotNull()
-                        if (types.map { it.canonical }.distinct().size != 1) return@propsLoop null
-                        val valueType = types.first()
+                        val valueType = unify(normalized.filterNotNull()) ?: return@propsLoop null
                         val nullable = variants.any { it.property.nullable } || declaredNullable[name] == true
                         val creatable = when (valueType) {
                             is SharedValueType.Leaf -> false
@@ -294,6 +292,36 @@ object SharedDiscovery {
                     )
                 }
             }
+    }
+
+    /**
+     * The single shared type that all variants of a property agree on, or
+     * `null` when they conflict.
+     *
+     * One widening is allowed: containers whose element is the family `F` in
+     * some versions and a union `U` with single value `F` in others widen to
+     * `U`. OpenAPI 3.2 content maps hold a Media Type Object or a `$ref`, while
+     * 2.0-3.1 hold only a Media Type Object, so `content` stays a shared
+     * property; element blocks still narrow to `F`, and a `$ref` element misses
+     * with `IsReference`.
+     */
+    internal fun unify(types: List<SharedValueType>): SharedValueType? {
+        val distinct = types.distinctBy { it.canonical }
+        if (distinct.size <= 1) return distinct.singleOrNull()
+        val containers = distinct.filterIsInstance<SharedValueType.Container>()
+        if (containers.size != distinct.size) return null
+        val union = containers.filter { it.isUnion }.singleOrNull() ?: return null
+        val single = union.unionSingle ?: return null
+        val widens = containers.all { container ->
+            container == union ||
+                (
+                    !container.isUnion &&
+                        container.kind == union.kind &&
+                        container.keyType == union.keyType &&
+                        container.target == single
+                    )
+        }
+        return union.takeIf { widens }
     }
 
     private fun allSupertypes(kClass: KClass<*>): List<KClass<*>> {

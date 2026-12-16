@@ -430,11 +430,12 @@ class DiscoveryTest {
             "OpenAPIV31SchemaOrReferenceOrBoolean", "OpenAPIV31SecurityScheme",
             "OpenAPIV31SecuritySchemeOrReference", "OpenAPIV31SingleType",
             "OpenAPIV31TypeArray", "OpenAPIV31TypeDefinition",
-            // v3.2 (33)
+            // v3.2 (34)
             "OpenAPIV32Boolean", "OpenAPIV32CallbackOrReference", "OpenAPIV32Components",
             "OpenAPIV32Discriminator", "OpenAPIV32EncodingProperty", "OpenAPIV32Example",
             "OpenAPIV32ExampleOrReference", "OpenAPIV32Header", "OpenAPIV32HeaderOrReference",
             "OpenAPIV32Link", "OpenAPIV32LinkOrReference", "OpenAPIV32MediaType",
+            "OpenAPIV32MediaTypeOrReference",
             "OpenAPIV32Model", "OpenAPIV32OAuthFlow", "OpenAPIV32OAuthFlows",
             "OpenAPIV32Operation", "OpenAPIV32Parameter", "OpenAPIV32ParameterOrReference",
             "OpenAPIV32PathItem", "OpenAPIV32PathItemOrReference", "OpenAPIV32Reference",

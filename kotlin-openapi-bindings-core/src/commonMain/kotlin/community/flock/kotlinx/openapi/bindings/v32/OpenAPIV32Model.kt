@@ -42,6 +42,14 @@ sealed interface OpenAPIV32SecuritySchemeOrReference : SecuritySchemeOrReference
 @Serializable(with = OpenAPIV32PathItemOrReferenceSerializer::class)
 sealed interface OpenAPIV32PathItemOrReference : PathItemOrReference
 
+/**
+ * A value of a 3.2 `content` map or of `components.mediaTypes`: an inline
+ * [OpenAPIV32MediaType] or a [OpenAPIV32Reference] (typically to
+ * `#/components/mediaTypes/...`). Earlier versions do not allow references here.
+ */
+@Serializable(with = OpenAPIV32MediaTypeOrReferenceSerializer::class)
+sealed interface OpenAPIV32MediaTypeOrReference : MediaTypeObjectOrReference
+
 @Serializable
 enum class OpenAPIV32Style {
     @SerialName("matrix")
@@ -183,7 +191,7 @@ data class OpenAPIV32Operation(
 @Serializable
 data class OpenAPIV32RequestBody(
     override val description: String? = null,
-    override val content: Map<MediaType, OpenAPIV32MediaType>? = null,
+    override val content: Map<MediaType, OpenAPIV32MediaTypeOrReference>? = null,
     override val required: Boolean? = null,
     override val xProperties: Map<String, JsonElement>? = null,
 ) : RequestBody,
@@ -210,7 +218,7 @@ data class OpenAPIV32Link(
 
 @Serializable
 data class OpenAPIV32Response(
-    val content: Map<MediaType, OpenAPIV32MediaType>? = null,
+    val content: Map<MediaType, OpenAPIV32MediaTypeOrReference>? = null,
     override val description: String? = null,
     override val headers: Map<String, OpenAPIV32HeaderOrReference>? = null,
     override val links: OpenAPIV32Links? = null,
@@ -230,7 +238,7 @@ data class OpenAPIV32Header(
     val schema: OpenAPIV32SchemaOrReference? = null,
     val examples: Map<String, OpenAPIV32ExampleOrReference>? = null,
     val example: JsonElement? = null,
-    val content: Map<MediaType, OpenAPIV32MediaType>? = null,
+    val content: Map<MediaType, OpenAPIV32MediaTypeOrReference>? = null,
     override val xProperties: Map<String, JsonElement>? = null,
 ) : Header,
     OpenAPIV32HeaderOrReference
@@ -246,7 +254,7 @@ data class OpenAPIV32Parameter(
     val allowReserved: Boolean? = null,
     val examples: Map<String, OpenAPIV32ExampleOrReference>? = null,
     val example: JsonElement? = null,
-    val content: Map<MediaType, OpenAPIV32MediaType>? = null,
+    val content: Map<MediaType, OpenAPIV32MediaTypeOrReference>? = null,
     val `in`: OpenAPIV32ParameterLocation,
     override val schema: OpenAPIV32SchemaOrReference? = null,
     override val name: String,
@@ -254,18 +262,47 @@ data class OpenAPIV32Parameter(
 ) : Parameter,
     OpenAPIV32ParameterOrReference
 
+/**
+ * OpenAPI 3.2 Media Type Object.
+ *
+ * Besides the fields shared with earlier versions, 3.2 adds support for
+ * sequential media types (`text/event-stream`, `application/jsonl`,
+ * `application/x-ndjson`, `application/json-seq`, `multipart/mixed`, ...):
+ *
+ * - [itemSchema] describes each item of the sequence, as opposed to [schema],
+ *   which describes the complete content.
+ * - [prefixEncoding] and [itemEncoding] give positional encoding information
+ *   for `multipart` content, analogous to the `prefixItems` / `items` JSON
+ *   Schema keywords. The spec forbids combining them with [encoding]; that
+ *   rule is not enforced here.
+ */
 @Serializable
 data class OpenAPIV32MediaType(
     override val schema: OpenAPIV32SchemaOrReference? = null,
+    val itemSchema: OpenAPIV32SchemaOrReference? = null,
     override val examples: Map<String, JsonElement>? = null,
     override val example: JsonElement? = null,
     override val encoding: Map<String, OpenAPIV32EncodingProperty>? = null,
-) : MediaTypeObject
+    val prefixEncoding: List<OpenAPIV32EncodingProperty>? = null,
+    val itemEncoding: OpenAPIV32EncodingProperty? = null,
+) : MediaTypeObject,
+    OpenAPIV32MediaTypeOrReference
 
+/**
+ * OpenAPI 3.2 Encoding Object.
+ *
+ * 3.2 allows Encoding Objects to nest, for example to describe a
+ * `multipart/mixed` part that itself is `multipart/mixed`: [encoding],
+ * [prefixEncoding] and [itemEncoding] apply in the same manner as the
+ * equally named fields of [OpenAPIV32MediaType].
+ */
 @Serializable
 data class OpenAPIV32EncodingProperty(
     override val contentType: String? = null,
     override val headers: Map<String, OpenAPIV32HeaderOrReference>? = null,
+    val encoding: Map<String, OpenAPIV32EncodingProperty>? = null,
+    val prefixEncoding: List<OpenAPIV32EncodingProperty>? = null,
+    val itemEncoding: OpenAPIV32EncodingProperty? = null,
     override val style: String? = null,
     override val explode: Boolean? = null,
     override val allowReserved: Boolean? = null,
@@ -291,6 +328,7 @@ data class OpenAPIV32Components(
     override val links: Map<String, OpenAPIV32LinkOrReference>? = null,
     override val callbacks: Map<String, OpenAPIV32CallbackOrReference>? = null,
     val pathItems: Map<String, OpenAPIV32PathItemOrReference>? = null,
+    val mediaTypes: Map<String, OpenAPIV32MediaTypeOrReference>? = null,
 ) : Components
 
 @Serializable
@@ -407,4 +445,5 @@ data class OpenAPIV32Reference(
     OpenAPIV32ExampleOrReference,
     OpenAPIV32RequestBodyOrReference,
     OpenAPIV32SecuritySchemeOrReference,
-    OpenAPIV32PathItemOrReference
+    OpenAPIV32PathItemOrReference,
+    OpenAPIV32MediaTypeOrReference

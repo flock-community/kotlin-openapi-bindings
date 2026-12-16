@@ -20,6 +20,7 @@ sealed interface ExampleOrReference
 sealed interface RequestBodyOrReference
 sealed interface SecuritySchemeOrReference
 sealed interface PathItemOrReference
+sealed interface MediaTypeObjectOrReference
 
 sealed interface OpenAPIModel {
     val info: InfoObject
@@ -65,7 +66,7 @@ sealed interface Operation {
 
 sealed interface RequestBody {
     val description: String?
-    val content: Map<MediaType, MediaTypeObject>?
+    val content: Map<MediaType, MediaTypeObjectOrReference>?
     val required: Boolean?
     val xProperties: Map<String, JsonElement>?
 }

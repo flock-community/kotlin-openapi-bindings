@@ -14,6 +14,7 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Schema
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Type
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32Reference
 import community.flock.kotlinx.openapi.bindings.Path
 import community.flock.kotlinx.openapi.bindings.Ref
 import community.flock.kotlinx.openapi.bindings.Server
@@ -78,8 +79,28 @@ private val v32doc = """
 {
   "openapi": "3.2.0",
   "info": { "title": "T", "version": "1" },
-  "paths": { "/pets": { "query": { "responses": { "200": { "description": "ok" } } } } },
-  "tags": [ { "name": "old" } ]
+  "paths": {
+    "/pets": { "query": { "responses": { "200": { "description": "ok" } } } },
+    "/events": {
+      "post": {
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "ok" } }
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/jsonl": { "itemSchema": { "type": "object" } },
+              "multipart/mixed": { "itemSchema": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [ { "name": "old" } ],
+  "components": { "mediaTypes": { "Event": { "schema": { "type": "object" } } } }
 }
 """.trimIndent()
 
@@ -222,6 +243,18 @@ class ReadmeExamplesTest {
             v32 {
                 paths["/pets"].query { summary = "Query pets" }
                 tags.add(TagObject(name = "pets", parent = "root", kind = "nav"))
+            }
+        }
+        OpenAPIV3.decodeFromString(v32doc).update {
+            paths["/events"].get.responses("200") {
+                content("application/jsonl") { itemSchema { description = "One event" } }
+                content("multipart/mixed") { itemEncodingOrCreate { contentType = "image/png" } }
+            }
+        }
+        OpenAPIV3.decodeFromString(v32doc).update {
+            components { mediaTypes("Event") { schema { description = "An event" } } }
+            paths["/events"].post.requestBody {
+                content.put("application/json", OpenAPIV32Reference(Ref("#/components/mediaTypes/Event")))
             }
         }
 

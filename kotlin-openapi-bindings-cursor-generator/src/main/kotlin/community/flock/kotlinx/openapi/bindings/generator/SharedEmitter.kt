@@ -248,11 +248,11 @@ object SharedEmitter {
                 container != null &&
                 container.kind == ContainerKind.MAP &&
                 container.keyType == "MediaType" &&
-                container.target != null &&
-                !container.isUnion
+                container.target != null
         } ?: return null
         val container = property.type as SharedValueType.Container
-        val blockTarget = container.target ?: return null
+        // A union element (3.2 allows `$ref`) narrows to its single non-reference member.
+        val blockTarget = (if (container.isUnion) container.unionSingle else container.target) ?: return null
         val ops = opsName(type, property)
         val index = indexName(type)
         return listOf(

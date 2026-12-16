@@ -16,8 +16,13 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Reference
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Schema
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32EncodingProperty
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32MediaType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Model
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32Reference
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Response
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32Schema
 import community.flock.kotlinx.openapi.bindings.Path
 import community.flock.kotlinx.openapi.bindings.Ref
 import community.flock.kotlinx.openapi.bindings.StatusCode
@@ -90,6 +95,63 @@ private val doc32Shared = """
         "summary": "old",
         "responses": { "200": { "description": "ok" } }
       }
+    }
+  }
+}
+""".trimIndent()
+
+private val doc32Streams = """
+{
+  "openapi": "3.2.0",
+  "info": { "title": "T", "version": "1" },
+  "paths": {
+    "/events": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/jsonl": { "itemSchema": { "type": "object" } },
+              "multipart/mixed": {
+                "prefixEncoding": [ {}, { "contentType": "multipart/mixed" } ],
+                "itemEncoding": { "contentType": "image/png" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+""".trimIndent()
+
+private val doc32MediaTypeRefs = """
+{
+  "openapi": "3.2.0",
+  "info": { "title": "T", "version": "1" },
+  "paths": {
+    "/events": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": { "${'$'}ref": "#/components/mediaTypes/Event" }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "mediaTypes": {
+      "Event": { "schema": { "type": "object" } },
+      "Alias": { "${'$'}ref": "#/components/mediaTypes/Event" }
     }
   }
 }
@@ -195,6 +257,104 @@ class SharedCursorTest {
 
         val miss = missOf3(doc31Shared) { paths["/pets"].query { summary = "x" } }
         miss.path shouldBe ".paths[/pets].query"
+        miss.reason shouldBe MissReason.NotSupportedInVersion
+    }
+
+    @Test
+    fun v32SequentialMediaTypeFieldsWorkOnV32AndMissOnV31() {
+        val updated = OpenAPIV3.decodeFromString(doc32Streams).update {
+            paths["/events"].get.responses("200") {
+                content("application/jsonl") { itemSchema { description = "one event" } }
+                content("multipart/mixed") {
+                    prefixEncoding[1] { itemEncodingOrCreate { contentType = "image/jpeg" } }
+                    itemEncoding { contentType = "image/webp" }
+                }
+            }
+        }
+        val content = (
+            (updated as OpenAPIV32Model).paths?.get(Path("/events"))?.get
+                ?.responses?.get(StatusCode("200")) as OpenAPIV32Response
+            ).content!!
+        ((content.getValue(MediaType("application/jsonl")) as OpenAPIV32MediaType).itemSchema as OpenAPIV32Schema)
+            .description shouldBe "one event"
+        val mixed = content.getValue(MediaType("multipart/mixed")) as OpenAPIV32MediaType
+        mixed.prefixEncoding?.get(0) shouldBe OpenAPIV32EncodingProperty()
+        mixed.prefixEncoding?.get(1) shouldBe OpenAPIV32EncodingProperty(
+            contentType = "multipart/mixed",
+            itemEncoding = OpenAPIV32EncodingProperty(contentType = "image/jpeg"),
+        )
+        mixed.itemEncoding?.contentType shouldBe "image/webp"
+
+        val itemSchemaMiss = missOf3(doc31Shared) {
+            paths["/pets"].post.requestBody.jsonMediaType.itemSchema { description = "x" }
+        }
+        itemSchemaMiss.path shouldBe ".paths[/pets].post.requestBody.jsonMediaType.itemSchema"
+        itemSchemaMiss.reason shouldBe MissReason.NotSupportedInVersion
+
+        val itemEncodingMiss = missOf3(doc31Shared) {
+            paths["/pets"].post.requestBody.jsonMediaType.itemEncodingOrCreate { contentType = "x" }
+        }
+        itemEncodingMiss.path shouldBe ".paths[/pets].post.requestBody.jsonMediaType.itemEncoding"
+        itemEncodingMiss.reason shouldBe MissReason.NotSupportedInVersion
+    }
+
+    @Test
+    fun v32ContentReferencesAndComponentMediaTypes() {
+        val spec = OpenAPIV3.decodeFromString(doc32MediaTypeRefs)
+
+        val updated = spec.update {
+            components {
+                mediaTypes("Event") { schema { description = "an event" } }
+                mediaTypes.put("Lines", OpenAPIV32MediaType(itemSchema = OpenAPIV32Schema()))
+            }
+            paths["/events"].post {
+                responses("200") { jsonMediaType { schema { description = "ok body" } } }
+                requestBody { content.put("application/jsonl", OpenAPIV32Reference(Ref("#/components/mediaTypes/Lines"))) }
+            }
+        }
+
+        val model = updated as OpenAPIV32Model
+        val mediaTypes = model.components?.mediaTypes!!
+        ((mediaTypes.getValue("Event") as OpenAPIV32MediaType).schema as OpenAPIV32Schema).description shouldBe "an event"
+        mediaTypes.getValue("Lines") shouldBe OpenAPIV32MediaType(itemSchema = OpenAPIV32Schema())
+        mediaTypes.getValue("Alias") shouldBe OpenAPIV32Reference(Ref("#/components/mediaTypes/Event"))
+        val post = model.paths?.get(Path("/events"))?.post!!
+        val body = (post.requestBody as OpenAPIV32RequestBody).content!!
+        body.getValue(MediaType("application/json")) shouldBe OpenAPIV32Reference(Ref("#/components/mediaTypes/Event"))
+        body.getValue(MediaType("application/jsonl")) shouldBe OpenAPIV32Reference(Ref("#/components/mediaTypes/Lines"))
+        val response = post.responses?.get(StatusCode("200")) as OpenAPIV32Response
+        ((response.content!!.getValue(MediaType("application/json")) as OpenAPIV32MediaType).schema as OpenAPIV32Schema)
+            .description shouldBe "ok body"
+        OpenAPIV3.encodeToString(updated) shouldContain "#/components/mediaTypes/Lines"
+    }
+
+    @Test
+    fun v32ContentReferenceReportsIsReference() {
+        val jsonMiss = missOf3(doc32MediaTypeRefs) {
+            paths["/events"].post.requestBody.jsonMediaType { schema { description = "x" } }
+        }
+        jsonMiss.path shouldBe ".paths[/events].post.requestBody.jsonMediaType"
+        jsonMiss.reason shouldBe MissReason.IsReference
+
+        val blockMiss = missOf3(doc32MediaTypeRefs) {
+            paths["/events"].post.requestBody.content("application/json") { example = null }
+        }
+        blockMiss.path shouldBe ".paths[/events].post.requestBody.content[application/json]"
+        blockMiss.reason shouldBe MissReason.IsReference
+
+        val componentMiss = missOf3(doc32MediaTypeRefs) {
+            components { mediaTypes("Alias") { example = null } }
+        }
+        componentMiss.path shouldBe ".components.mediaTypes[Alias]"
+        componentMiss.reason shouldBe MissReason.IsReference
+    }
+
+    @Test
+    fun componentMediaTypesMissOnV31() {
+        val miss = missOf3(doc31Shared) {
+            components { mediaTypesOrCreate.put("Event", OpenAPIV32MediaType()) }
+        }
+        miss.path shouldBe ".components.mediaTypes"
         miss.reason shouldBe MissReason.NotSupportedInVersion
     }
 

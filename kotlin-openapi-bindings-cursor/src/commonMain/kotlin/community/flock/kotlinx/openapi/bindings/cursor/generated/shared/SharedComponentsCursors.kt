@@ -62,6 +62,12 @@ private val componentsPathItemsOps: List<PropertyOps<Components>?> = listOf(
     propertyOps<Components, OpenAPIV32Components>({ it.pathItems }, { p, v -> p.copy(pathItems = v as Map<String, OpenAPIV32PathItemOrReference>?) }, { emptyMap<String, PathItemOrReference>() }),
 )
 
+private val componentsMediaTypesOps: List<PropertyOps<Components>?> = listOf(
+    null,
+    null,
+    propertyOps<Components, OpenAPIV32Components>({ it.mediaTypes }, { p, v -> p.copy(mediaTypes = v as Map<String, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<String, MediaTypeObjectOrReference>() }),
+)
+
 val <T : Components> Cursor<T>.schemas: Cursor<Map<String, SchemaOrReference>>
     get() = focusProperty<Components, T, Map<String, SchemaOrReference>>(".schemas", componentsSchemasOps, componentsIndex) { it as? Map<String, SchemaOrReference> }
 
@@ -158,6 +164,18 @@ var <T : Components> Cursor<T>.pathItemsOrNull: Map<String, PathItemOrReference>
 val <T : Components> Cursor<T>.pathItemsOrCreate: Cursor<Map<String, PathItemOrReference>>
     get() = orCreateProperty<Components, T, Map<String, PathItemOrReference>>(".pathItems", componentsPathItemsOps, componentsIndex) { it as? Map<String, PathItemOrReference> }
 
+val <T : Components> Cursor<T>.mediaTypes: Cursor<Map<String, MediaTypeObjectOrReference>>
+    get() = focusProperty<Components, T, Map<String, MediaTypeObjectOrReference>>(".mediaTypes", componentsMediaTypesOps, componentsIndex) { it as? Map<String, MediaTypeObjectOrReference> }
+
+var <T : Components> Cursor<T>.mediaTypesOrNull: Map<String, MediaTypeObjectOrReference>?
+    get() = readProperty<Components, T>(".mediaTypes", componentsMediaTypesOps, componentsIndex) as Map<String, MediaTypeObjectOrReference>?
+    set(v) {
+        current = writeProperty<Components, T>(".mediaTypes", v, componentsMediaTypesOps, componentsIndex)
+    }
+
+val <T : Components> Cursor<T>.mediaTypesOrCreate: Cursor<Map<String, MediaTypeObjectOrReference>>
+    get() = orCreateProperty<Components, T, Map<String, MediaTypeObjectOrReference>>(".mediaTypes", componentsMediaTypesOps, componentsIndex) { it as? Map<String, MediaTypeObjectOrReference> }
+
 fun <T : Components> Cursor<T>.schemas(
     vararg keys: String,
     block: Cursor<Schema>.() -> Unit,
@@ -227,6 +245,15 @@ fun <T : Components> Cursor<T>.pathItems(
 ) {
     keys.forEach { key ->
         mapElementProperty<Components, T, String, PathItem>(".pathItems[$key]", key, componentsPathItemsOps, componentsIndex) { it as? PathItem }.block()
+    }
+}
+
+fun <T : Components> Cursor<T>.mediaTypes(
+    vararg keys: String,
+    block: Cursor<MediaTypeObject>.() -> Unit,
+) {
+    keys.forEach { key ->
+        mapElementProperty<Components, T, String, MediaTypeObject>(".mediaTypes[$key]", key, componentsMediaTypesOps, componentsIndex) { it as? MediaTypeObject }.block()
     }
 }
 

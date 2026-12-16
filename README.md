@@ -16,6 +16,7 @@ A Kotlin Multiplatform library that provides bindings for OpenAPI JSON files. Th
   - [OpenAPI v2 (Swagger)](#openapi-v2-swagger)
   - [Handling x-properties](#handling-x-properties)
 - [Editing a parsed spec](#editing-a-parsed-spec)
+- [Breaking changes from 0.4.x](#breaking-changes-from-04x)
 - [Breaking changes from 0.1.x](#breaking-changes-from-01x)
 - [API Documentation](#api-documentation)
 - [Contributing](#contributing)
@@ -181,6 +182,14 @@ See [kotlin-openapi-bindings-cursor/README.md](kotlin-openapi-bindings-cursor/RE
 version-prism examples, error handling and the deliberate limits (no `.all`
 fan-out, no `$ref` resolution).
 
+## Breaking changes from 0.4.x
+
+OpenAPI 3.2 allows a Reference Object (`$ref`, typically to `#/components/mediaTypes/...`) wherever a `content` map holds a Media Type Object. Supporting it changes these types:
+
+1. **The shared `RequestBody.content` is now `Map<MediaType, MediaTypeObjectOrReference>?`.** Narrow a value with `as? MediaTypeObject` (or check `is Reference`). The concrete 2.0, 3.0 and 3.1 classes are unchanged: their `content` still holds `OpenAPIV20MediaType` / `OpenAPIV30MediaType` / `OpenAPIV31MediaType`.
+2. **`content` on `OpenAPIV32RequestBody`, `OpenAPIV32Response`, `OpenAPIV32Header` and `OpenAPIV32Parameter` is now `Map<MediaType, OpenAPIV32MediaTypeOrReference>?`**, holding an `OpenAPIV32MediaType` or an `OpenAPIV32Reference`.
+3. **Cursor:** the whole-map `content` / `contentOrNull` / `contentOrCreate` accessors are typed `Map<MediaType, MediaTypeObjectOrReference>`. `content("…") { }` and `jsonMediaType` still focus a `MediaTypeObject` and miss with `IsReference` on a `$ref`.
+
 ## Breaking changes from 0.1.x
 
 The 3.1 / 3.2 support release breaks the OpenAPI v3 surface (the library is still pre-1.0). Specifically:
@@ -197,7 +206,7 @@ The OpenAPI 3.1/3.2 keywords that *are* modeled (and roundtrip losslessly):
 
 - 3.1 document: `webhooks`, `jsonSchemaDialect`, optional `paths`, `components.pathItems`, `Info.summary`, `License.identifier`.
 - 3.1 schema: `const`, `prefixItems`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `unevaluatedProperties`, `unevaluatedItems`, `$defs`, numeric `exclusiveMinimum` / `exclusiveMaximum`, type-as-array (including `"null"`), `propertyNames`, `$ref` siblings (`summary`, `description`, `type`, `default`).
-- 3.2: `query` HTTP method on `PathItem`, `additionalOperations` bucket, `TagObject.parent` / `.kind` / `.summary`.
+- 3.2: `query` HTTP method on `PathItem`, `additionalOperations` bucket, `TagObject.parent` / `.kind` / `.summary`, sequential media types on the Media Type Object (`itemSchema`, `prefixEncoding`, `itemEncoding`), nested `encoding` / `prefixEncoding` / `itemEncoding` on the Encoding Object, `components.mediaTypes`, and Reference Objects (`$ref`) as `content` values of request bodies, responses, headers and parameters.
 
 ## API Documentation
 

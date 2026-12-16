@@ -50,6 +50,27 @@ private val encodingPropertyAllowReservedOps: List<PropertyOps<EncodingProperty>
     propertyOps<EncodingProperty, OpenAPIV32EncodingProperty>({ it.allowReserved }, { p, v -> p.copy(allowReserved = v as Boolean?) }),
 )
 
+private val encodingPropertyEncodingOps: List<PropertyOps<EncodingProperty>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<EncodingProperty, OpenAPIV32EncodingProperty>({ it.encoding }, { p, v -> p.copy(encoding = v as Map<String, OpenAPIV32EncodingProperty>?) }, { emptyMap<String, EncodingProperty>() }),
+)
+
+private val encodingPropertyPrefixEncodingOps: List<PropertyOps<EncodingProperty>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<EncodingProperty, OpenAPIV32EncodingProperty>({ it.prefixEncoding }, { p, v -> p.copy(prefixEncoding = v as List<OpenAPIV32EncodingProperty>?) }, { emptyList<EncodingProperty>() }),
+)
+
+private val encodingPropertyItemEncodingOps: List<PropertyOps<EncodingProperty>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<EncodingProperty, OpenAPIV32EncodingProperty>({ it.itemEncoding }, { p, v -> p.copy(itemEncoding = v as OpenAPIV32EncodingProperty?) }, { OpenAPIV32EncodingProperty() }),
+)
+
 var <T : EncodingProperty> Cursor<T>.contentType: String?
     get() = readProperty<EncodingProperty, T>(".contentType", encodingPropertyContentTypeOps, encodingPropertyIndex) as String?
     set(v) {
@@ -86,12 +107,57 @@ var <T : EncodingProperty> Cursor<T>.allowReserved: Boolean?
         current = writeProperty<EncodingProperty, T>(".allowReserved", v, encodingPropertyAllowReservedOps, encodingPropertyIndex)
     }
 
+val <T : EncodingProperty> Cursor<T>.encoding: Cursor<Map<String, EncodingProperty>>
+    get() = focusProperty<EncodingProperty, T, Map<String, EncodingProperty>>(".encoding", encodingPropertyEncodingOps, encodingPropertyIndex) { it as? Map<String, EncodingProperty> }
+
+var <T : EncodingProperty> Cursor<T>.encodingOrNull: Map<String, EncodingProperty>?
+    get() = readProperty<EncodingProperty, T>(".encoding", encodingPropertyEncodingOps, encodingPropertyIndex) as Map<String, EncodingProperty>?
+    set(v) {
+        current = writeProperty<EncodingProperty, T>(".encoding", v, encodingPropertyEncodingOps, encodingPropertyIndex)
+    }
+
+val <T : EncodingProperty> Cursor<T>.encodingOrCreate: Cursor<Map<String, EncodingProperty>>
+    get() = orCreateProperty<EncodingProperty, T, Map<String, EncodingProperty>>(".encoding", encodingPropertyEncodingOps, encodingPropertyIndex) { it as? Map<String, EncodingProperty> }
+
+val <T : EncodingProperty> Cursor<T>.prefixEncoding: Cursor<List<EncodingProperty>>
+    get() = focusProperty<EncodingProperty, T, List<EncodingProperty>>(".prefixEncoding", encodingPropertyPrefixEncodingOps, encodingPropertyIndex) { it as? List<EncodingProperty> }
+
+var <T : EncodingProperty> Cursor<T>.prefixEncodingOrNull: List<EncodingProperty>?
+    get() = readProperty<EncodingProperty, T>(".prefixEncoding", encodingPropertyPrefixEncodingOps, encodingPropertyIndex) as List<EncodingProperty>?
+    set(v) {
+        current = writeProperty<EncodingProperty, T>(".prefixEncoding", v, encodingPropertyPrefixEncodingOps, encodingPropertyIndex)
+    }
+
+val <T : EncodingProperty> Cursor<T>.prefixEncodingOrCreate: Cursor<List<EncodingProperty>>
+    get() = orCreateProperty<EncodingProperty, T, List<EncodingProperty>>(".prefixEncoding", encodingPropertyPrefixEncodingOps, encodingPropertyIndex) { it as? List<EncodingProperty> }
+
+val <T : EncodingProperty> Cursor<T>.itemEncoding: Cursor<EncodingProperty>
+    get() = focusProperty<EncodingProperty, T, EncodingProperty>(".itemEncoding", encodingPropertyItemEncodingOps, encodingPropertyIndex) { it as? EncodingProperty }
+
+var <T : EncodingProperty> Cursor<T>.itemEncodingOrNull: EncodingProperty?
+    get() = readProperty<EncodingProperty, T>(".itemEncoding", encodingPropertyItemEncodingOps, encodingPropertyIndex) as EncodingProperty?
+    set(v) {
+        current = writeProperty<EncodingProperty, T>(".itemEncoding", v, encodingPropertyItemEncodingOps, encodingPropertyIndex)
+    }
+
+val <T : EncodingProperty> Cursor<T>.itemEncodingOrCreate: Cursor<EncodingProperty>
+    get() = orCreateProperty<EncodingProperty, T, EncodingProperty>(".itemEncoding", encodingPropertyItemEncodingOps, encodingPropertyIndex) { it as? EncodingProperty }
+
 fun <T : EncodingProperty> Cursor<T>.headers(
     vararg keys: String,
     block: Cursor<Header>.() -> Unit,
 ) {
     keys.forEach { key ->
         mapElementProperty<EncodingProperty, T, String, Header>(".headers[$key]", key, encodingPropertyHeadersOps, encodingPropertyIndex) { it as? Header }.block()
+    }
+}
+
+fun <T : EncodingProperty> Cursor<T>.encoding(
+    vararg keys: String,
+    block: Cursor<EncodingProperty>.() -> Unit,
+) {
+    keys.forEach { key ->
+        mapElementProperty<EncodingProperty, T, String, EncodingProperty>(".encoding[$key]", key, encodingPropertyEncodingOps, encodingPropertyIndex) { it as? EncodingProperty }.block()
     }
 }
 

@@ -74,6 +74,11 @@ class SharedEmitterTest {
         response shouldContain """propertyOps<Response, OpenAPIV30Response>({ it.links }, { p, v -> if (v == null) p.copy(links = null) else p.copy(links = OpenAPIV30Links((v as Map<String, OpenAPIV30LinkOrReference>).entries)) }, { emptyMap<String, LinkOrReference>() })"""
         response shouldContain "val <T : Response> Cursor<T>.jsonMediaType: Cursor<MediaTypeObject>"
         response shouldContain """mapElementProperty<Response, T, MediaType, MediaTypeObject>(".jsonMediaType", MediaType("application/json"), responseContentOps, responseIndex) { it as? MediaTypeObject }"""
+        // 3.2 content maps may hold a $ref: the whole map is the union, blocks narrow to MediaTypeObject.
+        response shouldContain "val <T : Response> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObjectOrReference>>"
+        response shouldContain """propertyOps<Response, OpenAPIV30Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() })"""
+        response shouldContain """propertyOps<Response, OpenAPIV32Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() })"""
+        components shouldContain """mapElementProperty<Components, T, String, MediaTypeObject>(".mediaTypes[${'$'}key]", key, componentsMediaTypesOps, componentsIndex) { it as? MediaTypeObject }.block()"""
     }
 
     @Test
