@@ -59,9 +59,9 @@ private val responseXPropertiesOps: List<PropertyOps<Response>?> = listOf(
 
 private val responseContentOps: List<PropertyOps<Response>?> = listOf(
     null,
-    propertyOps<Response, OpenAPIV30Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Response, OpenAPIV31Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Response, OpenAPIV32Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
+    propertyOps<Response, OpenAPIV30Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Response, OpenAPIV31Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Response, OpenAPIV32Response>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
 )
 
 val <T : Response> Cursor<T>.schema: Cursor<Schema>
@@ -130,17 +130,17 @@ var <T : Response> Cursor<T>.xPropertiesOrNull: Map<String, JsonElement>?
 val <T : Response> Cursor<T>.xPropertiesOrCreate: Cursor<Map<String, JsonElement>>
     get() = orCreateProperty<Response, T, Map<String, JsonElement>>(".xProperties", responseXPropertiesOps, responseIndex) { it as? Map<String, JsonElement> }
 
-val <T : Response> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = focusProperty<Response, T, Map<MediaType, MediaTypeObject>>(".content", responseContentOps, responseIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Response> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = focusProperty<Response, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", responseContentOps, responseIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
-var <T : Response> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObject>?
-    get() = readProperty<Response, T>(".content", responseContentOps, responseIndex) as Map<MediaType, MediaTypeObject>?
+var <T : Response> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObjectOrReference>?
+    get() = readProperty<Response, T>(".content", responseContentOps, responseIndex) as Map<MediaType, MediaTypeObjectOrReference>?
     set(v) {
         current = writeProperty<Response, T>(".content", v, responseContentOps, responseIndex)
     }
 
-val <T : Response> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = orCreateProperty<Response, T, Map<MediaType, MediaTypeObject>>(".content", responseContentOps, responseIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Response> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = orCreateProperty<Response, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", responseContentOps, responseIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
 fun <T : Response> Cursor<T>.headers(
     vararg keys: String,

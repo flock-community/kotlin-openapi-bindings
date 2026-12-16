@@ -23,10 +23,10 @@ private val requestBodyDescriptionOps: List<PropertyOps<RequestBody>?> = listOf(
 )
 
 private val requestBodyContentOps: List<PropertyOps<RequestBody>?> = listOf(
-    propertyOps<RequestBody, OpenAPIV20RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV20MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<RequestBody, OpenAPIV30RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<RequestBody, OpenAPIV31RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<RequestBody, OpenAPIV32RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
+    propertyOps<RequestBody, OpenAPIV20RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV20MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<RequestBody, OpenAPIV30RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<RequestBody, OpenAPIV31RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<RequestBody, OpenAPIV32RequestBody>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
 )
 
 private val requestBodyRequiredOps: List<PropertyOps<RequestBody>?> = listOf(
@@ -49,17 +49,17 @@ var <T : RequestBody> Cursor<T>.description: String?
         current = writeProperty<RequestBody, T>(".description", v, requestBodyDescriptionOps, requestBodyIndex)
     }
 
-val <T : RequestBody> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = focusProperty<RequestBody, T, Map<MediaType, MediaTypeObject>>(".content", requestBodyContentOps, requestBodyIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : RequestBody> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = focusProperty<RequestBody, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", requestBodyContentOps, requestBodyIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
-var <T : RequestBody> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObject>?
-    get() = readProperty<RequestBody, T>(".content", requestBodyContentOps, requestBodyIndex) as Map<MediaType, MediaTypeObject>?
+var <T : RequestBody> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObjectOrReference>?
+    get() = readProperty<RequestBody, T>(".content", requestBodyContentOps, requestBodyIndex) as Map<MediaType, MediaTypeObjectOrReference>?
     set(v) {
         current = writeProperty<RequestBody, T>(".content", v, requestBodyContentOps, requestBodyIndex)
     }
 
-val <T : RequestBody> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = orCreateProperty<RequestBody, T, Map<MediaType, MediaTypeObject>>(".content", requestBodyContentOps, requestBodyIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : RequestBody> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = orCreateProperty<RequestBody, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", requestBodyContentOps, requestBodyIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
 var <T : RequestBody> Cursor<T>.required: Boolean?
     get() = readProperty<RequestBody, T>(".required", requestBodyRequiredOps, requestBodyIndex) as Boolean?

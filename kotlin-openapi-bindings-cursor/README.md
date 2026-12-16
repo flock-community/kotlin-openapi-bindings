@@ -346,6 +346,19 @@ spec.update {
 }
 ```
 
+3.2 also adds `components.mediaTypes` and allows a `$ref` as a `content` value.
+`content("…") { }` and `jsonMediaType` focus the Media Type Object and miss
+with `IsReference` on a `$ref`; add or replace references through the map:
+
+```kotlin
+spec.update {
+    components { mediaTypes("Event") { schema { description = "An event" } } }
+    paths["/events"].post.requestBody {
+        content.put("application/json", OpenAPIV32Reference(Ref("#/components/mediaTypes/Event")))
+    }
+}
+```
+
 ### X-properties
 
 Vendor extensions decode into `xProperties` maps and are restored on encode:

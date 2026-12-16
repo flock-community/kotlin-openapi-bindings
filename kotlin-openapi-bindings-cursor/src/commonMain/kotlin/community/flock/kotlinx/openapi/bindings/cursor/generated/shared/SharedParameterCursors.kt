@@ -207,9 +207,9 @@ private val parameterExampleOps: List<PropertyOps<Parameter>?> = listOf(
 
 private val parameterContentOps: List<PropertyOps<Parameter>?> = listOf(
     null,
-    propertyOps<Parameter, OpenAPIV30Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Parameter, OpenAPIV31Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
-    propertyOps<Parameter, OpenAPIV32Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaType>?) }, { emptyMap<MediaType, MediaTypeObject>() }),
+    propertyOps<Parameter, OpenAPIV30Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV30MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Parameter, OpenAPIV31Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV31MediaType>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
+    propertyOps<Parameter, OpenAPIV32Parameter>({ it.content }, { p, v -> p.copy(content = v as Map<MediaType, OpenAPIV32MediaTypeOrReference>?) }, { emptyMap<MediaType, MediaTypeObjectOrReference>() }),
 )
 
 var <T : Parameter> Cursor<T>.description: String?
@@ -398,17 +398,17 @@ var <T : Parameter> Cursor<T>.example: JsonElement?
         current = writeProperty<Parameter, T>(".example", v, parameterExampleOps, parameterIndex)
     }
 
-val <T : Parameter> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = focusProperty<Parameter, T, Map<MediaType, MediaTypeObject>>(".content", parameterContentOps, parameterIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Parameter> Cursor<T>.content: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = focusProperty<Parameter, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", parameterContentOps, parameterIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
-var <T : Parameter> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObject>?
-    get() = readProperty<Parameter, T>(".content", parameterContentOps, parameterIndex) as Map<MediaType, MediaTypeObject>?
+var <T : Parameter> Cursor<T>.contentOrNull: Map<MediaType, MediaTypeObjectOrReference>?
+    get() = readProperty<Parameter, T>(".content", parameterContentOps, parameterIndex) as Map<MediaType, MediaTypeObjectOrReference>?
     set(v) {
         current = writeProperty<Parameter, T>(".content", v, parameterContentOps, parameterIndex)
     }
 
-val <T : Parameter> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObject>>
-    get() = orCreateProperty<Parameter, T, Map<MediaType, MediaTypeObject>>(".content", parameterContentOps, parameterIndex) { it as? Map<MediaType, MediaTypeObject> }
+val <T : Parameter> Cursor<T>.contentOrCreate: Cursor<Map<MediaType, MediaTypeObjectOrReference>>
+    get() = orCreateProperty<Parameter, T, Map<MediaType, MediaTypeObjectOrReference>>(".content", parameterContentOps, parameterIndex) { it as? Map<MediaType, MediaTypeObjectOrReference> }
 
 fun <T : Parameter> Cursor<T>.content(
     vararg keys: String,

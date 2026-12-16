@@ -84,6 +84,43 @@
         }
       }
     },
+    "/feed": {
+      "parameters": [
+        {
+          "name": "filter",
+          "in": "query",
+          "content": {
+            "application/json": { "$ref": "#/components/mediaTypes/Filter" }
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/jsonl": {
+              "$ref": "#/components/mediaTypes/EventLines",
+              "summary": "Events",
+              "description": "Newline-delimited events"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "headers": {
+              "X-Cursor": {
+                "content": {
+                  "text/plain": { "$ref": "#/components/mediaTypes/Cursor" }
+                }
+              }
+            },
+            "content": {
+              "text/event-stream": { "$ref": "#/components/mediaTypes/EventStream" }
+            }
+          }
+        }
+      }
+    },
     "/bundles": {
       "post": {
         "requestBody": {
@@ -153,6 +190,16 @@
     }
   },
   "components": {
+    "mediaTypes": {
+      "EventStream": {
+        "itemSchema": { "$ref": "#/components/schemas/Event" }
+      },
+      "EventLines": { "$ref": "#/components/mediaTypes/EventStream" },
+      "Filter": {
+        "schema": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "Cursor": { "schema": { "type": "string" } }
+    },
     "schemas": {
       "Event": {
         "type": "object",

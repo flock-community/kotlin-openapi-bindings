@@ -68,6 +68,46 @@ class OpenAPIV3StrictModeTests {
     }
 
     @Test
+    fun `a reference as content value in a 3 dot 1 doc throws`() {
+        val doc = """
+            {
+              "openapi": "3.1.0",
+              "info": {"title":"t","version":"1"},
+              "paths": {
+                "/events": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "ok",
+                        "content": {
+                          "application/json": { "${'$'}ref": "#/components/mediaTypes/Event" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+        """.trimIndent()
+        // Reference Objects in content maps are a 3.2 addition.
+        shouldThrow<SerializationException> { OpenAPIV3.decodeFromString(doc) }
+            .message!! shouldContain "${'$'}ref"
+    }
+
+    @Test
+    fun `components mediaTypes in a 3 dot 1 doc throws`() {
+        val doc = """
+            {
+              "openapi": "3.1.0",
+              "info": {"title":"t","version":"1"},
+              "components": { "mediaTypes": { "Event": { "schema": { "type": "object" } } } }
+            }
+        """.trimIndent()
+        shouldThrow<SerializationException> { OpenAPIV3.decodeFromString(doc) }
+            .message!! shouldContain "mediaTypes"
+    }
+
+    @Test
     fun `unsupported version throws with version string`() {
         val doc = """{"openapi":"3.3.0","info":{"title":"t","version":"1"}}"""
         shouldThrow<IllegalStateException> { OpenAPIV3.decodeFromString(doc) }
