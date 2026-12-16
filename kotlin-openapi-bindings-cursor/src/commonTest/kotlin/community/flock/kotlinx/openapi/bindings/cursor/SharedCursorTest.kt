@@ -16,8 +16,10 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Reference
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Schema
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32EncodingProperty
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Response
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32Schema
 import community.flock.kotlinx.openapi.bindings.Path
 import community.flock.kotlinx.openapi.bindings.Ref
 import community.flock.kotlinx.openapi.bindings.StatusCode
@@ -89,6 +91,31 @@ private val doc32Shared = """
       "query": {
         "summary": "old",
         "responses": { "200": { "description": "ok" } }
+      }
+    }
+  }
+}
+""".trimIndent()
+
+private val doc32Streams = """
+{
+  "openapi": "3.2.0",
+  "info": { "title": "T", "version": "1" },
+  "paths": {
+    "/events": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/jsonl": { "itemSchema": { "type": "object" } },
+              "multipart/mixed": {
+                "prefixEncoding": [ {}, { "contentType": "multipart/mixed" } ],
+                "itemEncoding": { "contentType": "image/png" }
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -196,6 +223,44 @@ class SharedCursorTest {
         val miss = missOf3(doc31Shared) { paths["/pets"].query { summary = "x" } }
         miss.path shouldBe ".paths[/pets].query"
         miss.reason shouldBe MissReason.NotSupportedInVersion
+    }
+
+    @Test
+    fun v32SequentialMediaTypeFieldsWorkOnV32AndMissOnV31() {
+        val updated = OpenAPIV3.decodeFromString(doc32Streams).update {
+            paths["/events"].get.responses("200") {
+                content("application/jsonl") { itemSchema { description = "one event" } }
+                content("multipart/mixed") {
+                    prefixEncoding[1] { itemEncodingOrCreate { contentType = "image/jpeg" } }
+                    itemEncoding { contentType = "image/webp" }
+                }
+            }
+        }
+        val content = (
+            (updated as OpenAPIV32Model).paths?.get(Path("/events"))?.get
+                ?.responses?.get(StatusCode("200")) as OpenAPIV32Response
+            ).content!!
+        (content.getValue(MediaType("application/jsonl")).itemSchema as OpenAPIV32Schema)
+            .description shouldBe "one event"
+        val mixed = content.getValue(MediaType("multipart/mixed"))
+        mixed.prefixEncoding?.get(0) shouldBe OpenAPIV32EncodingProperty()
+        mixed.prefixEncoding?.get(1) shouldBe OpenAPIV32EncodingProperty(
+            contentType = "multipart/mixed",
+            itemEncoding = OpenAPIV32EncodingProperty(contentType = "image/jpeg"),
+        )
+        mixed.itemEncoding?.contentType shouldBe "image/webp"
+
+        val itemSchemaMiss = missOf3(doc31Shared) {
+            paths["/pets"].post.requestBody.jsonMediaType.itemSchema { description = "x" }
+        }
+        itemSchemaMiss.path shouldBe ".paths[/pets].post.requestBody.jsonMediaType.itemSchema"
+        itemSchemaMiss.reason shouldBe MissReason.NotSupportedInVersion
+
+        val itemEncodingMiss = missOf3(doc31Shared) {
+            paths["/pets"].post.requestBody.jsonMediaType.itemEncodingOrCreate { contentType = "x" }
+        }
+        itemEncodingMiss.path shouldBe ".paths[/pets].post.requestBody.jsonMediaType.itemEncoding"
+        itemEncodingMiss.reason shouldBe MissReason.NotSupportedInVersion
     }
 
     @Test

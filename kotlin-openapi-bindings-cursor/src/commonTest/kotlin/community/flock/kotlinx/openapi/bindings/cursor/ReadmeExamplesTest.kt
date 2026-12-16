@@ -78,7 +78,22 @@ private val v32doc = """
 {
   "openapi": "3.2.0",
   "info": { "title": "T", "version": "1" },
-  "paths": { "/pets": { "query": { "responses": { "200": { "description": "ok" } } } } },
+  "paths": {
+    "/pets": { "query": { "responses": { "200": { "description": "ok" } } } },
+    "/events": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/jsonl": { "itemSchema": { "type": "object" } },
+              "multipart/mixed": { "itemSchema": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  },
   "tags": [ { "name": "old" } ]
 }
 """.trimIndent()
@@ -222,6 +237,12 @@ class ReadmeExamplesTest {
             v32 {
                 paths["/pets"].query { summary = "Query pets" }
                 tags.add(TagObject(name = "pets", parent = "root", kind = "nav"))
+            }
+        }
+        OpenAPIV3.decodeFromString(v32doc).update {
+            paths["/events"].get.responses("200") {
+                content("application/jsonl") { itemSchema { description = "One event" } }
+                content("multipart/mixed") { itemEncodingOrCreate { contentType = "image/png" } }
             }
         }
 

@@ -21,6 +21,147 @@
       "additionalOperations": {
         "PURGE": { "responses": { "204": { "description": "purged" } } }
       }
+    },
+    "/events": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "A stream of events",
+            "content": {
+              "application/jsonl": {
+                "itemSchema": { "$ref": "#/components/schemas/Event" }
+              },
+              "application/x-ndjson": {
+                "itemSchema": { "$ref": "#/components/schemas/Event" }
+              },
+              "application/json-seq": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Event" }
+                },
+                "itemSchema": { "$ref": "#/components/schemas/Event" }
+              },
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "event": { "type": "string" },
+                    "data": { "type": "string", "contentMediaType": "application/json" },
+                    "id": { "type": "string" },
+                    "retry": { "type": "integer", "minimum": 0 }
+                  },
+                  "x-stream": "sse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/videos/{id}": {
+      "get": {
+        "responses": {
+          "206": {
+            "description": "Byte ranges of a video",
+            "content": {
+              "multipart/byteranges": {
+                "itemSchema": { "type": "string", "contentMediaType": "video/mp4" },
+                "itemEncoding": {
+                  "contentType": "video/mp4",
+                  "headers": {
+                    "Content-Range": {
+                      "required": true,
+                      "content": {
+                        "text/plain": { "schema": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bundles": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "multipart/mixed": {
+              "schema": {
+                "type": "array",
+                "prefixItems": [
+                  { "type": "array" },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      { "type": "object" },
+                      { "type": "string" },
+                      {}
+                    ]
+                  }
+                ]
+              },
+              "prefixEncoding": [
+                {},
+                {
+                  "contentType": "multipart/mixed",
+                  "prefixEncoding": [
+                    { "contentType": "application/xml" },
+                    {},
+                    { "contentType": "image/png" }
+                  ]
+                }
+              ]
+            },
+            "multipart/related": {
+              "schema": {
+                "type": "array",
+                "prefixItems": [{ "type": "string" }],
+                "items": { "type": "string" }
+              },
+              "prefixEncoding": [{ "contentType": "text/html" }],
+              "itemEncoding": {
+                "contentType": "text/css,text/javascript,image/*",
+                "itemEncoding": { "contentType": "image/png" }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "meta": {
+                    "type": "object",
+                    "properties": { "note": { "type": "string" } }
+                  }
+                }
+              },
+              "encoding": {
+                "meta": {
+                  "contentType": "multipart/form-data",
+                  "encoding": {
+                    "note": { "contentType": "text/plain" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "stored" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" }
+        }
+      }
     }
   }
 }

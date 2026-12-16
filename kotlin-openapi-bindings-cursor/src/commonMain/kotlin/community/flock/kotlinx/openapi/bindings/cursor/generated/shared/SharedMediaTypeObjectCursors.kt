@@ -43,6 +43,27 @@ private val mediaTypeObjectEncodingOps: List<PropertyOps<MediaTypeObject>?> = li
     propertyOps<MediaTypeObject, OpenAPIV32MediaType>({ it.encoding }, { p, v -> p.copy(encoding = v as Map<String, OpenAPIV32EncodingProperty>?) }, { emptyMap<String, EncodingProperty>() }),
 )
 
+private val mediaTypeObjectItemSchemaOps: List<PropertyOps<MediaTypeObject>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<MediaTypeObject, OpenAPIV32MediaType>({ it.itemSchema }, { p, v -> p.copy(itemSchema = v as OpenAPIV32SchemaOrReference?) }, { OpenAPIV32Schema() }),
+)
+
+private val mediaTypeObjectPrefixEncodingOps: List<PropertyOps<MediaTypeObject>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<MediaTypeObject, OpenAPIV32MediaType>({ it.prefixEncoding }, { p, v -> p.copy(prefixEncoding = v as List<OpenAPIV32EncodingProperty>?) }, { emptyList<EncodingProperty>() }),
+)
+
+private val mediaTypeObjectItemEncodingOps: List<PropertyOps<MediaTypeObject>?> = listOf(
+    null,
+    null,
+    null,
+    propertyOps<MediaTypeObject, OpenAPIV32MediaType>({ it.itemEncoding }, { p, v -> p.copy(itemEncoding = v as OpenAPIV32EncodingProperty?) }, { OpenAPIV32EncodingProperty() }),
+)
+
 val <T : MediaTypeObject> Cursor<T>.schema: Cursor<Schema>
     get() = focusProperty<MediaTypeObject, T, Schema>(".schema", mediaTypeObjectSchemaOps, mediaTypeObjectIndex) { it as? Schema }
 
@@ -84,6 +105,42 @@ var <T : MediaTypeObject> Cursor<T>.encodingOrNull: Map<String, EncodingProperty
 
 val <T : MediaTypeObject> Cursor<T>.encodingOrCreate: Cursor<Map<String, EncodingProperty>>
     get() = orCreateProperty<MediaTypeObject, T, Map<String, EncodingProperty>>(".encoding", mediaTypeObjectEncodingOps, mediaTypeObjectIndex) { it as? Map<String, EncodingProperty> }
+
+val <T : MediaTypeObject> Cursor<T>.itemSchema: Cursor<Schema>
+    get() = focusProperty<MediaTypeObject, T, Schema>(".itemSchema", mediaTypeObjectItemSchemaOps, mediaTypeObjectIndex) { it as? Schema }
+
+var <T : MediaTypeObject> Cursor<T>.itemSchemaOrNull: SchemaOrReference?
+    get() = readProperty<MediaTypeObject, T>(".itemSchema", mediaTypeObjectItemSchemaOps, mediaTypeObjectIndex) as SchemaOrReference?
+    set(v) {
+        current = writeProperty<MediaTypeObject, T>(".itemSchema", v, mediaTypeObjectItemSchemaOps, mediaTypeObjectIndex)
+    }
+
+val <T : MediaTypeObject> Cursor<T>.itemSchemaOrCreate: Cursor<Schema>
+    get() = orCreateProperty<MediaTypeObject, T, Schema>(".itemSchema", mediaTypeObjectItemSchemaOps, mediaTypeObjectIndex) { it as? Schema }
+
+val <T : MediaTypeObject> Cursor<T>.prefixEncoding: Cursor<List<EncodingProperty>>
+    get() = focusProperty<MediaTypeObject, T, List<EncodingProperty>>(".prefixEncoding", mediaTypeObjectPrefixEncodingOps, mediaTypeObjectIndex) { it as? List<EncodingProperty> }
+
+var <T : MediaTypeObject> Cursor<T>.prefixEncodingOrNull: List<EncodingProperty>?
+    get() = readProperty<MediaTypeObject, T>(".prefixEncoding", mediaTypeObjectPrefixEncodingOps, mediaTypeObjectIndex) as List<EncodingProperty>?
+    set(v) {
+        current = writeProperty<MediaTypeObject, T>(".prefixEncoding", v, mediaTypeObjectPrefixEncodingOps, mediaTypeObjectIndex)
+    }
+
+val <T : MediaTypeObject> Cursor<T>.prefixEncodingOrCreate: Cursor<List<EncodingProperty>>
+    get() = orCreateProperty<MediaTypeObject, T, List<EncodingProperty>>(".prefixEncoding", mediaTypeObjectPrefixEncodingOps, mediaTypeObjectIndex) { it as? List<EncodingProperty> }
+
+val <T : MediaTypeObject> Cursor<T>.itemEncoding: Cursor<EncodingProperty>
+    get() = focusProperty<MediaTypeObject, T, EncodingProperty>(".itemEncoding", mediaTypeObjectItemEncodingOps, mediaTypeObjectIndex) { it as? EncodingProperty }
+
+var <T : MediaTypeObject> Cursor<T>.itemEncodingOrNull: EncodingProperty?
+    get() = readProperty<MediaTypeObject, T>(".itemEncoding", mediaTypeObjectItemEncodingOps, mediaTypeObjectIndex) as EncodingProperty?
+    set(v) {
+        current = writeProperty<MediaTypeObject, T>(".itemEncoding", v, mediaTypeObjectItemEncodingOps, mediaTypeObjectIndex)
+    }
+
+val <T : MediaTypeObject> Cursor<T>.itemEncodingOrCreate: Cursor<EncodingProperty>
+    get() = orCreateProperty<MediaTypeObject, T, EncodingProperty>(".itemEncoding", mediaTypeObjectItemEncodingOps, mediaTypeObjectIndex) { it as? EncodingProperty }
 
 fun <T : MediaTypeObject> Cursor<T>.encoding(
     vararg keys: String,

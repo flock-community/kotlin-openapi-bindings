@@ -254,18 +254,46 @@ data class OpenAPIV32Parameter(
 ) : Parameter,
     OpenAPIV32ParameterOrReference
 
+/**
+ * OpenAPI 3.2 Media Type Object.
+ *
+ * Besides the fields shared with earlier versions, 3.2 adds support for
+ * sequential media types (`text/event-stream`, `application/jsonl`,
+ * `application/x-ndjson`, `application/json-seq`, `multipart/mixed`, ...):
+ *
+ * - [itemSchema] describes each item of the sequence, as opposed to [schema],
+ *   which describes the complete content.
+ * - [prefixEncoding] and [itemEncoding] give positional encoding information
+ *   for `multipart` content, analogous to the `prefixItems` / `items` JSON
+ *   Schema keywords. The spec forbids combining them with [encoding]; that
+ *   rule is not enforced here.
+ */
 @Serializable
 data class OpenAPIV32MediaType(
     override val schema: OpenAPIV32SchemaOrReference? = null,
+    val itemSchema: OpenAPIV32SchemaOrReference? = null,
     override val examples: Map<String, JsonElement>? = null,
     override val example: JsonElement? = null,
     override val encoding: Map<String, OpenAPIV32EncodingProperty>? = null,
+    val prefixEncoding: List<OpenAPIV32EncodingProperty>? = null,
+    val itemEncoding: OpenAPIV32EncodingProperty? = null,
 ) : MediaTypeObject
 
+/**
+ * OpenAPI 3.2 Encoding Object.
+ *
+ * 3.2 allows Encoding Objects to nest, for example to describe a
+ * `multipart/mixed` part that itself is `multipart/mixed`: [encoding],
+ * [prefixEncoding] and [itemEncoding] apply in the same manner as the
+ * equally named fields of [OpenAPIV32MediaType].
+ */
 @Serializable
 data class OpenAPIV32EncodingProperty(
     override val contentType: String? = null,
     override val headers: Map<String, OpenAPIV32HeaderOrReference>? = null,
+    val encoding: Map<String, OpenAPIV32EncodingProperty>? = null,
+    val prefixEncoding: List<OpenAPIV32EncodingProperty>? = null,
+    val itemEncoding: OpenAPIV32EncodingProperty? = null,
     override val style: String? = null,
     override val explode: Boolean? = null,
     override val allowReserved: Boolean? = null,

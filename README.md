@@ -197,7 +197,7 @@ The OpenAPI 3.1/3.2 keywords that *are* modeled (and roundtrip losslessly):
 
 - 3.1 document: `webhooks`, `jsonSchemaDialect`, optional `paths`, `components.pathItems`, `Info.summary`, `License.identifier`.
 - 3.1 schema: `const`, `prefixItems`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `unevaluatedProperties`, `unevaluatedItems`, `$defs`, numeric `exclusiveMinimum` / `exclusiveMaximum`, type-as-array (including `"null"`), `propertyNames`, `$ref` siblings (`summary`, `description`, `type`, `default`).
-- 3.2: `query` HTTP method on `PathItem`, `additionalOperations` bucket, `TagObject.parent` / `.kind` / `.summary`.
+- 3.2: `query` HTTP method on `PathItem`, `additionalOperations` bucket, `TagObject.parent` / `.kind` / `.summary`, sequential media types on the Media Type Object (`itemSchema`, `prefixEncoding`, `itemEncoding`), and nested `encoding` / `prefixEncoding` / `itemEncoding` on the Encoding Object.
 
 ## API Documentation
 

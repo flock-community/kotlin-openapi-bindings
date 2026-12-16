@@ -17,6 +17,7 @@ private val regex = """
    \|responses\|x-[^\|]*\|$
    \|items\|x-[^\|]*\|$
    \|schema\|x-[^\|]*\|$
+   \|itemSchema\|x-[^\|]*\|$
    \|schemas\|[^\|]*\|x-[^\|]*\|$
    \|headers\|[^\|]*\|x-[^\|]*\|$
    \|properties\|[^\|]*\|x-[^\|]*\|$

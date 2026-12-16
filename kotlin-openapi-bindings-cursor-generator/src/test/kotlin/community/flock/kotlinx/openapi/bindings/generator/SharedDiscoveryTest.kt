@@ -104,6 +104,28 @@ class SharedDiscoveryTest {
         pathItem.getValue("query").variants.map { it.owner } shouldBe listOf("OpenAPIV32PathItem")
         pathItem.getValue("query").type shouldBe SharedValueType.Navigable("Operation")
 
+        val mediaType = type("MediaTypeObject").properties.associateBy { it.name }
+        mediaType.getValue("itemSchema").variants.map { it.owner } shouldBe listOf("OpenAPIV32MediaType")
+        mediaType.getValue("itemSchema").type shouldBe SharedValueType.Union(
+            target = "SchemaOrReference",
+            singleValue = "Schema",
+            hasReference = true,
+        )
+        mediaType.getValue("itemEncoding").type shouldBe SharedValueType.Navigable("EncodingProperty")
+        mediaType.getValue("prefixEncoding").type shouldBe SharedValueType.Container(
+            kind = ContainerKind.LIST,
+            keyType = null,
+            valueType = "EncodingProperty",
+            target = "EncodingProperty",
+            isUnion = false,
+            unionSingle = null,
+        )
+
+        val encoding = type("EncodingProperty").properties.associateBy { it.name }
+        listOf("encoding", "prefixEncoding", "itemEncoding").forEach { name ->
+            encoding.getValue(name).variants.map { it.owner } shouldBe listOf("OpenAPIV32EncodingProperty")
+        }
+
         val response = type("Response").properties.associateBy { it.name }
         response.getValue("links").type shouldBe SharedValueType.Container(
             kind = ContainerKind.MAP,
