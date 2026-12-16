@@ -25,5 +25,6 @@ kotest = [ "kotest_assertions", "kotest_assertions_json"]
 
 [plugins]
 kotest_multiplatform = { id ="io.kotest.multiplatform", version.ref = "kotest" }
+kotlin_jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin_multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinx_serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
